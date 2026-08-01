@@ -24,8 +24,8 @@ speed = {
     "outgoing": True,
     "from_users": "me",
 }
-ytv = {
-    "pattern": f"(?i)\\{trigger}ytv",
+dl = {
+    "pattern": f"(?i)\\{trigger}dl",
     "incoming": True,
     "outgoing": True,
     "from_users": "me",
