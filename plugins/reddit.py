@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+
 import asyncio
 import os
 import random
@@ -11,7 +13,7 @@ from telethon import events
 
 from plugins.commands import reddit
 from plugins.utils import safe_handler
-from userbot import botterfly
+from userbot import botterfly, logger
 
 COMMAND_NAME = "reddit"
 CLIENT_ID = os.environ["REDDIT_CLIENT_ID"]
@@ -75,10 +77,8 @@ def is_supported_media(url):
         ".webm",
         ".mov",
     ]
-    if any(path.endswith(ext) for ext in media_extensions):
-        return True
+    return any(path.endswith(ext) for ext in media_extensions)
 
-    return False
 
 
 def process_imgur_url(url):
@@ -104,15 +104,15 @@ def get_filename(url):
 
 async def download_file(url, filename):
     try:
-        async with aiohttp.ClientSession() as session:
-            async with session.get(url) as response:
-                if response.status == 200:
-                    async with aiofiles.open(filename, "wb") as f:
-                        async for chunk in response.content.iter_chunked(8192):
-                            await f.write(chunk)
+        async with aiohttp.ClientSession() as session, session.get(url) as response:
+            if response.status == 200:
+                async with aiofiles.open(filename, "wb") as f:
+                    async for chunk in response.content.iter_chunked(8192):
+                        await f.write(chunk)
                     return True
-    except Exception:
-        pass
+    except Exception as e:
+        logger.exception(f"Failed to download file: {e}")
+
     return False
 
 
@@ -139,8 +139,8 @@ async def get_reddit_media():
                 for post in posts[:10]:
                     media_url = post.url
 
-                    if hasattr(post, "is_video") and post.is_video:
-                        if hasattr(post, "media") and post.media:
+                    if getattr(post, "is_video", False) and getattr(post, "media", None):
+
                             reddit_video = post.media.get("reddit_video")
                             if reddit_video:
                                 media_url = reddit_video.get("fallback_url")
@@ -157,7 +157,8 @@ async def get_reddit_media():
         await reddit.close()
 
     except Exception as e:
-        return f"ERROR: {str(e)}", None
+        logger.exception(f"Failed to get reddit media: {e!s}")
+        return f"ERROR: {e!s}", None
 
     return None, None
 
@@ -201,7 +202,8 @@ async def reddit_media_with_retry(event, status_msg, max_attempts=10):
             remove(filename)
             return
 
-        except Exception:
+        except Exception as e:
+            logger.exception(f"Failed to send file: {e!s}")
             if os.path.exists(filename):
                 remove(filename)
             await asyncio.sleep(1)

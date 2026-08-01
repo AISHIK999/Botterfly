@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+
 """
 Import all the modules
 https://stackoverflow.com/a/1057534

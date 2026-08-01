@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+
 from telethon import events
 
 from plugins.commands import id

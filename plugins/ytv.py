@@ -1,5 +1,7 @@
+#!/usr/bin/env python
+
+import asyncio
 from shutil import rmtree
-from subprocess import PIPE, Popen
 from tempfile import mkdtemp
 from uuid import uuid4
 
@@ -40,22 +42,21 @@ async def ytv(event):
     filepath = f"{workdir}/{filename}"
 
     await event.edit("`Downloading...`")
-    process = Popen(
-        [
-            "yt-dlp",
-            "-f",
-            "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b",
-            "--merge-output-format",
-            "mp4",
-            "-o",
-            filepath,
-            link,
-        ],
-        stdout=PIPE,
-        stderr=PIPE,
+    process = await asyncio.create_subprocess_exec(
+        "yt-dlp",
+        "-f",
+        "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b",
+        "--merge-output-format",
+        "mp4",
+        "-o",
+        filepath,
+        link,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
         cwd=workdir,
     )
-    stdout, stderr = process.communicate()
+
+    _, stderr = await process.communicate()
 
     if process.returncode != 0:
         await event.edit(f"`Download failed:\n{stderr.decode('utf-8')[:500]}`")

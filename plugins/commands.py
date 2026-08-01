@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+
 # All the commands that can be called and their configurations
 
 # A command should be processed after the trigger

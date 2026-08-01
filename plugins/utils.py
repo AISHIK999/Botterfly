@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+
 """Shared helpers for plugins."""
 
 import asyncio
@@ -21,12 +23,12 @@ def safe_handler(func):
         except FloodWaitError as e:
             logger.warning(f"{func.__name__}: flood wait, sleeping {e.seconds}s")
             await asyncio.sleep(e.seconds)
-        except Exception:
-            logger.exception(f"{func.__name__}: unhandled error")
+        except Exception as e:
+            logger.exception(f"{func.__name__}: unhandled error: {e!s}")
             try:
                 await event.edit(f"`Error in {func.__name__}, check logs`")
-            except Exception:
-                pass
+            except Exception as e:
+                logger.exception(f"{func.__name__}: failed to notify user: {e!s}")
 
     return wrapper
 
@@ -48,8 +50,8 @@ def get_command_registry():
     for plugin_name in All_PLUGINS:
         try:
             module = importlib.import_module("plugins." + plugin_name)
-        except Exception:
-            logger.exception(f"help: failed to inspect plugin '{plugin_name}'")
+        except Exception as e:
+            logger.exception(f"help: failed to inspect plugin '{plugin_name}': {e!s}")
             continue
 
         command_name = getattr(module, "COMMAND_NAME", None)
