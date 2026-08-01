@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+
 import importlib
 
 from telethon.errors import FloodWaitError
@@ -15,5 +17,7 @@ try:
     botterfly.run_until_disconnected()
 except FloodWaitError as e:
     logger.error(f"Flood wait triggered, must wait {e.seconds}s before retrying")
-except Exception:
-    logger.exception("Botterfly crashed")
+except Exception as e:
+    logger.exception(f"Botterfly crashed: {e}")
+finally:
+    botterfly.stop()

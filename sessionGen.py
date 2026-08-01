@@ -1,6 +1,9 @@
+#!/usr/bin/env python
+
 import time
-from telethon.sync import TelegramClient
+
 from telethon.sessions import StringSession
+from telethon.sync import TelegramClient
 
 template = """
 Contact @AISHIK999 for bot support

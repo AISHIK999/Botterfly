@@ -1,4 +1,6 @@
-from datetime import datetime
+#!/usr/bin/env python
+
+import datetime
 
 from telethon import events
 
@@ -18,8 +20,8 @@ async def ping(event):
     USAGE:
     $ping
     """
-    start = datetime.now()
+    start = datetime.datetime.now(tz=datetime.UTC)
     await event.edit("`Pong!`")
-    end = datetime.now()
+    end = datetime.datetime.now(tz=datetime.UTC)
     latency = (end - start).microseconds / 1000
     await event.edit(f"`Pong!\n{latency}ms`")

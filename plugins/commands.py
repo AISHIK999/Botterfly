@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+
 # All the commands that can be called and their configurations
 
 # A command should be processed after the trigger
@@ -22,8 +24,8 @@ speed = {
     "outgoing": True,
     "from_users": "me",
 }
-ytv = {
-    "pattern": f"(?i)\\{trigger}ytv",
+dl = {
+    "pattern": f"(?i)\\{trigger}dl",
     "incoming": True,
     "outgoing": True,
     "from_users": "me",
